@@ -2,6 +2,8 @@ import { getPartnersWithStats } from '@/lib/db/queries'
 import Link from 'next/link'
 import CreatePartnerForm from '@/components/admin/CreatePartnerForm'
 
+export const runtime = 'nodejs'
+
 export const dynamic = 'force-dynamic'
 export const metadata = { title: 'Partners - Admin Cegid YET' }
 

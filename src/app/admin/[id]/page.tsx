@@ -1,6 +1,8 @@
 import { getRequestWithPartner, getPartnerStats, getProcessLogs } from '@/lib/db/queries'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
+
+export const runtime = 'nodejs'
 import ApproveRejectButtons from '@/components/admin/ApproveRejectButtons'
 
 export const dynamic = 'force-dynamic'

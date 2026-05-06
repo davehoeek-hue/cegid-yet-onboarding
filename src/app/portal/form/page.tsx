@@ -1,3 +1,5 @@
+export const runtime = 'nodejs'
+
 import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { verifySessionToken, SESSION_COOKIE } from '@/lib/session'

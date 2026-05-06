@@ -1,6 +1,7 @@
 import { getRequests } from '@/lib/db/queries'
 import Link from 'next/link'
 
+export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
 export const metadata = { title: 'Panel de administración - Cegid YET' }
 
