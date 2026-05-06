@@ -2,6 +2,7 @@ export const runtime = 'nodejs'
 
 import { NextRequest, NextResponse } from 'next/server'
 import { sql } from '@vercel/postgres'
+import { getRequests } from '@/lib/db/queries'
 
 export async function GET(req: NextRequest): Promise<NextResponse> {
   const token = req.headers.get('x-internal-token')
@@ -10,20 +11,24 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
   }
 
   try {
-    const tables = await sql`
-      SELECT table_name FROM information_schema.tables
-      WHERE table_schema = 'public'
-      ORDER BY table_name
-    `
-    const count = await sql`SELECT COUNT(*) FROM requests`
-    const rows = await sql`SELECT id, company_name, status, created_at FROM requests ORDER BY id DESC LIMIT 5`
+    // Test 1: direct SQL
+    const direct = await sql`SELECT id, company_name, status FROM requests ORDER BY id DESC`
+
+    // Test 2: via getRequests() function
+    let viaFunction: unknown = null
+    let functionError: string | null = null
+    try {
+      viaFunction = await getRequests()
+    } catch (e) {
+      functionError = String(e)
+    }
 
     return NextResponse.json({
-      postgres_url_set: !!process.env.POSTGRES_URL,
-      postgres_url_prefix: process.env.POSTGRES_URL?.slice(0, 30) + '...',
-      tables: tables.rows,
-      requests_count: count.rows[0],
-      latest_requests: rows.rows,
+      direct_count: direct.rows.length,
+      direct_rows: direct.rows,
+      via_function_count: Array.isArray(viaFunction) ? viaFunction.length : null,
+      via_function_rows: viaFunction,
+      via_function_error: functionError,
     })
   } catch (err) {
     return NextResponse.json({ error: String(err) }, { status: 500 })
