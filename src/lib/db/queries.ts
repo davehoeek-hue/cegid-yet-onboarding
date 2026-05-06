@@ -1,3 +1,4 @@
+import { unstable_noStore as noStore } from 'next/cache'
 import { sql, db } from './index'
 
 // ─── Requests ────────────────────────────────────────────────────────────────
@@ -63,6 +64,7 @@ export interface CreateRequestInput {
 }
 
 export async function createRequest(input: CreateRequestInput): Promise<RequestRow> {
+  noStore()
   const result = await sql<RequestRow>`
     INSERT INTO requests (
       company_name, cif_vat, person_type, access_email, billing_email,
@@ -82,6 +84,7 @@ export async function createRequest(input: CreateRequestInput): Promise<RequestR
 }
 
 export async function getRequests(): Promise<RequestWithPartner[]> {
+  noStore()
   const result = await sql<RequestWithPartner>`
     SELECT r.*, p.username AS partner_username, p.display_name AS partner_display_name
     FROM requests r
@@ -92,11 +95,13 @@ export async function getRequests(): Promise<RequestWithPartner[]> {
 }
 
 export async function getRequestById(id: number): Promise<RequestRow | undefined> {
+  noStore()
   const result = await sql<RequestRow>`SELECT * FROM requests WHERE id = ${id}`
   return result.rows[0]
 }
 
 export async function getRequestWithPartner(id: number): Promise<RequestWithPartner | undefined> {
+  noStore()
   const result = await sql<RequestWithPartner>`
     SELECT r.*, p.username AS partner_username, p.display_name AS partner_display_name
     FROM requests r
@@ -149,6 +154,7 @@ export async function createProcessLog(
 }
 
 export async function getProcessLogs(request_id: number): Promise<ProcessLogRow[]> {
+  noStore()
   const result = await sql<ProcessLogRow>`
     SELECT * FROM process_logs WHERE request_id = ${request_id} ORDER BY step ASC
   `
@@ -186,16 +192,19 @@ export async function createPartner(
 }
 
 export async function getPartnerById(id: number): Promise<PartnerRow | undefined> {
+  noStore()
   const result = await sql<PartnerRow>`SELECT * FROM partners WHERE id = ${id}`
   return result.rows[0]
 }
 
 export async function getPartnerByUsername(username: string): Promise<PartnerRow | undefined> {
+  noStore()
   const result = await sql<PartnerRow>`SELECT * FROM partners WHERE username = ${username}`
   return result.rows[0]
 }
 
 export async function getPartnersWithStats(): Promise<PartnerStats[]> {
+  noStore()
   const result = await sql<PartnerStats>`
     SELECT
       p.id, p.username, p.display_name, p.company_limit, p.created_at,
@@ -210,6 +219,7 @@ export async function getPartnersWithStats(): Promise<PartnerStats[]> {
 }
 
 export async function getPartnerStats(partner_id: number): Promise<PartnerStats | undefined> {
+  noStore()
   const result = await sql<PartnerStats>`
     SELECT
       p.id, p.username, p.display_name, p.company_limit, p.created_at,
